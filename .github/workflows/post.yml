@@ -1,0 +1,40 @@
+name: Vakansiya joylash
+
+on:
+  schedule:
+    # Har soatda, Toshkent vaqti bilan 07:00-22:00 (UTC 02-17)
+    - cron: "7 2-17 * * *"
+  workflow_dispatch: {}   # qo'lda sinab ko'rish uchun "Run workflow" tugmasi
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-montserrat
+      - run: pip install -r requirements.txt
+      - name: Vakansiya joylash
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHANNEL: ${{ vars.CHANNEL || '@talabalar_uchun_ish' }}
+          HH_TOKEN: ${{ secrets.HH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python bot.py
+      - name: Joylangan ro'yxatni saqlash
+        run: |
+          git config user.name "vakansiya-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/posted.json
+          git diff --cached --quiet || (git commit -m "posted" && git push)
