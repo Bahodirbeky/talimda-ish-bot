@@ -57,6 +57,7 @@ def intake(state, queue):
     admins = {a["user"]["id"] for a in tg("getChatAdministrators", chat_id=CHANNEL)
               if not a["user"].get("is_bot")}
     ups = tg("getUpdates", offset=state.get("offset", 0), timeout=0, allowed_updates='["message"]')
+    print(f"Adminlar: {len(admins)} ta, botga yangi xabarlar: {len(ups)} ta")
     groups = []  # [{user, chat, last_date, text:[], photos:[], media_group}]
     for u in ups:
         state["offset"] = u["update_id"] + 1
@@ -64,6 +65,7 @@ def intake(state, queue):
         if not m:
             continue
         uid, chat = m["from"]["id"], m["chat"]["id"]
+        print("Xabar:", uid, "admin" if uid in admins else "admin emas", (m.get("text") or m.get("caption") or "[rasm]")[:40])
         if uid not in admins:
             tg("sendMessage", chat_id=chat, text="Bu bot faqat kanal adminlari uchun.")
             continue
@@ -158,6 +160,7 @@ def scrape(state, auto):
         time.sleep(1)
     auto.sort(key=lambda x: x.get("date", ""), reverse=True)  # eng yangisi birinchi
     del auto[60:]
+    print(f"Kanallardan navbatda: {len(auto)} ta")
     state["hashes"] = list(seen)[-5000:]
 
 
@@ -197,7 +200,8 @@ def gemini(item):
     imgs = [file_bytes(f) for f in item.get("photos", [])]
     imgs += [requests.get(u, timeout=60).content for u in item.get("photo_urls", [])]
     for b in imgs:
-        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}})
+        mt = "image/png" if b[:4] == b"\x89PNG" else "image/webp" if b[8:12] == b"WEBP" else "image/jpeg"
+        parts.append({"inline_data": {"mime_type": mt, "data": base64.b64encode(b).decode()}})
     url = (f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}"
            f":generateContent?key={GEMINI_KEY}")
     for attempt in range(3):
@@ -206,8 +210,10 @@ def gemini(item):
         if r.status_code in (429, 500, 503):
             time.sleep(15 * (attempt + 1))
             continue
-        r.raise_for_status()
-        return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+        if not r.ok:
+            raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
+        out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+        return out[0] if isinstance(out, list) else out
     raise RuntimeError("Gemini javob bermadi")
 
 
@@ -269,12 +275,15 @@ def publish(queue, auto):
     while (queue or auto) and tries < 8:
         tries += 1
         item = queue.pop(0) if queue else auto.pop(0)
+        src = item.get("source") or "admin"
         try:
             v = gemini(item)
         except Exception as e:
+            print(f"[{src}] Gemini xatosi: {e}")
             notify(item, f"❌ Vakansiyani o'qib bo'lmadi: {e}")
             continue
         if not v.get("is_vacancy") or not v.get("title") or (item.get("source") and not v.get("relevant")):
+            print(f"[{src}] o'tkazildi: is_vacancy={v.get('is_vacancy')} relevant={v.get('relevant')} title={v.get('title')!r}")
             notify(item, "⚠️ Bu xabarda vakansiya topilmadi, o'tkazib yubordim.")
             continue
         if item.get("source"):  # manba kanal username'ini kontaktlardan olib tashlash
@@ -291,7 +300,7 @@ def publish(queue, auto):
             notify(item, f"📢 Joylandi: {link}\nNavbatda qoldi: {len(queue)} ta.")
         print("Joylandi:", v["title"])
         return
-    print("Navbat bo'sh.")
+    print("Joylanadigan vakansiya topilmadi.")
 
 
 def main():
