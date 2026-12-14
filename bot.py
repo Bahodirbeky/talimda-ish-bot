@@ -13,7 +13,7 @@ from card import make_card
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
-STATE, QUEUE = DATA / "state.json", DATA / "queue.json"
+STATE, QUEUE, AUTO = DATA / "state.json", DATA / "queue.json", DATA / "auto.json"
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 CHANNEL = os.environ.get("CHANNEL", "@talabalar_uchun_ish")
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -21,6 +21,17 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 GROUP_GAP = 180  # bir odamning 3 daqiqa ichidagi xabarlari = bitta vakansiya
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
+CHANNELS_FILE = ROOT / "channels.txt"
+MAX_AGE_H = 24  # kanallardan faqat oxirgi 24 soatdagi postlar olinadi
+KEYWORDS = [
+    "o'qituvchi", "oʻqituvchi", "o‘qituvchi", "oqituvchi", "ustoz", "maktab", "o'quv markaz", "oquv markaz",
+    "o‘quv markaz", "bog'cha", "bogcha", "tarbiyachi", "repetitor", "ielts", "cefr", "sat ", "ingliz tili",
+    "matematika", "fizika", "kimyo", "biologiya", "ona tili", "rus tili", "arab tili", "koreys tili",
+    "nemis tili", "informatika", "mentor", "kurator", "metodist", "psixolog", "logoped", "talaba",
+    "student", "stajyor", "stajor", "amaliyot", "universitet", "litsey", "akademiya", "academy", "school",
+    "teacher", "tutor", "ta'lim", "taʼlim", "ta’lim", "учител", "преподав", "педагог", "репетитор",
+    "воспитат", "школ", "учебн", "студент", "стаж", "методист", "вуз", "колледж", "лицей",
+]
 
 
 def tg(method, **kw):
@@ -62,7 +73,7 @@ def intake(state, queue):
                "navbatga qo'shib, har soatda kanalga joylayman.\n/navbat — navbatni ko'rish")
             continue
         if text.startswith("/navbat"):
-            tg("sendMessage", chat_id=chat, text=f"Navbatda {len(queue)} ta vakansiya bor.")
+            tg("sendMessage", chat_id=chat, text=f"Siz yuborganlar: {len(queue)} ta. Kanallardan yig'ilganlar: {len(load(AUTO, []))} ta.")
             continue
         photo = None
         if m.get("photo"):
@@ -94,8 +105,60 @@ def intake(state, queue):
             continue
         seen.add(h)
         queue.append({"text": body, "photos": g["photos"][:4], "chat": g["chat"], "hash": h})
-        tg("sendMessage", chat_id=g["chat"], text=f"✅ Navbatga qo'shildi. Navbatda: {len(queue)} ta.")
+        tg("sendMessage", chat_id=g["chat"], text=f"✅ Navbatga qo'shildi (birinchi navbatda chiqadi). Navbatda: {len(queue)} ta.")
     state["hashes"] = list(seen)[-3000:]
+
+
+# ---------- 1b. Ochiq kanallardan olish (t.me/s/...) ----------
+def channels():
+    if not CHANNELS_FILE.exists():
+        return []
+    return [l.strip().lstrip("@").split("/")[-1] for l in CHANNELS_FILE.read_text().splitlines()
+            if l.strip() and not l.strip().startswith("#")]
+
+
+def scrape(state, auto):
+    from bs4 import BeautifulSoup
+    from datetime import datetime, timezone, timedelta
+    last = state.setdefault("last_ids", {})
+    seen = set(state.get("hashes", []))
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=MAX_AGE_H)
+    for ch in channels():
+        try:
+            r = requests.get(f"https://t.me/s/{ch}", timeout=30,
+                             headers={"User-Agent": "Mozilla/5.0 (compatible; TalimdaIshBot/1.0)"})
+            soup = BeautifulSoup(r.text, "html.parser")
+        except Exception as e:
+            print("Kanal o'qilmadi:", ch, e)
+            continue
+        for msg in soup.select("div.tgme_widget_message[data-post]"):
+            pid = int(msg["data-post"].split("/")[-1])
+            if pid <= last.get(ch, 0):
+                continue
+            last[ch] = max(last.get(ch, 0), pid)
+            t = msg.select_one("time[datetime]")
+            if t and datetime.fromisoformat(t["datetime"]) < cutoff:
+                continue
+            box = msg.select_one("div.tgme_widget_message_text")
+            text = box.get_text("\n", strip=True) if box else ""
+            low = text.lower()
+            if len(text) < 60 or not any(k in low for k in KEYWORDS):
+                continue
+            h = hashlib.md5(re.sub(r"\W", "", low)[:400].encode()).hexdigest()
+            if h in seen:
+                continue
+            seen.add(h)
+            photos = []
+            for a in msg.select("a.tgme_widget_message_photo_wrap")[:2]:
+                m = re.search(r"url\('([^']+)'\)", a.get("style", ""))
+                if m:
+                    photos.append(m.group(1))
+            auto.append({"text": text, "photo_urls": photos, "source": ch, "hash": h,
+                         "date": t["datetime"] if t else ""})
+        time.sleep(1)
+    auto.sort(key=lambda x: x.get("date", ""), reverse=True)  # eng yangisi birinchi
+    del auto[60:]
+    state["hashes"] = list(seen)[-5000:]
 
 
 # ---------- 2. Gemini: o'qish va o'zbekchaga o'girish ----------
@@ -113,7 +176,10 @@ Qoidalar:
 - "phones": telefon raqamlari ro'yxati (+998 XX XXX XX XX ko'rinishida), "telegram": @username lar ro'yxati,
   "link": ariza havolasi (hh.uz yoki forma) bo'lsa. Faqat matn/rasmda aniq yozilganlarini ol.
 - "for_students": talabalar uchun mos bo'lsa true.
-Format: {"is_vacancy":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
+- "relevant": o'qituvchi/pedagog, ta'lim muassasasi (maktab, o'quv markazi, OTM, bog'cha) dagi istalgan
+  lavozim yoki talabalar uchun ish bo'lsa true. Repetitorning o'z kursini reklama qilishi vakansiya EMAS.
+- Boshqa kanallarning reklama/obuna qatorlarini (masalan "kanalimizga obuna bo'ling") e'tiborsiz qoldir.
+Format: {"is_vacancy":bool,"relevant":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
 "experience":str,"requirements":[str],"duties":[str],"conditions":[str],"phones":[str],"telegram":[str],
 "link":str,"for_students":bool}
 
@@ -128,9 +194,10 @@ def file_bytes(file_id):
 
 def gemini(item):
     parts = [{"text": PROMPT + (item["text"] or "(faqat rasm)")}]
-    for fid in item["photos"]:
-        parts.append({"inline_data": {"mime_type": "image/jpeg",
-                                      "data": base64.b64encode(file_bytes(fid)).decode()}})
+    imgs = [file_bytes(f) for f in item.get("photos", [])]
+    imgs += [requests.get(u, timeout=60).content for u in item.get("photo_urls", [])]
+    for b in imgs:
+        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}})
     url = (f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}"
            f":generateContent?key={GEMINI_KEY}")
     for attempt in range(3):
@@ -192,17 +259,26 @@ def card_data(v):
             "experience": v.get("experience") or ""}
 
 
-def publish(queue):
-    while queue:
-        item = queue.pop(0)
+def notify(item, text):
+    if item.get("chat"):
+        tg("sendMessage", chat_id=item["chat"], text=text)
+
+
+def publish(queue, auto):
+    tries = 0
+    while (queue or auto) and tries < 8:
+        tries += 1
+        item = queue.pop(0) if queue else auto.pop(0)
         try:
             v = gemini(item)
         except Exception as e:
-            tg("sendMessage", chat_id=item["chat"], text=f"❌ Vakansiyani o'qib bo'lmadi: {e}")
+            notify(item, f"❌ Vakansiyani o'qib bo'lmadi: {e}")
             continue
-        if not v.get("is_vacancy") or not v.get("title"):
-            tg("sendMessage", chat_id=item["chat"], text="⚠️ Bu xabarda vakansiya topilmadi, o'tkazib yubordim.")
+        if not v.get("is_vacancy") or not v.get("title") or (item.get("source") and not v.get("relevant")):
+            notify(item, "⚠️ Bu xabarda vakansiya topilmadi, o'tkazib yubordim.")
             continue
+        if item.get("source"):  # manba kanal username'ini kontaktlardan olib tashlash
+            v["telegram"] = [t for t in v.get("telegram") or [] if t.lstrip("@").lower() != item["source"].lower()]
         img = ROOT / "card.png"
         make_card(card_data(v), img)
         cap = build_caption(v)
@@ -212,8 +288,7 @@ def publish(queue):
             with open(img, "rb") as f:
                 msg = tg("sendPhoto", chat_id=CHANNEL, caption=cap, parse_mode="HTML", files={"photo": f})
             link = f"https://t.me/{CHANNEL.lstrip('@')}/{msg['message_id']}"
-            tg("sendMessage", chat_id=item["chat"],
-               text=f"📢 Joylandi: {link}\nNavbatda qoldi: {len(queue)} ta.")
+            notify(item, f"📢 Joylandi: {link}\nNavbatda qoldi: {len(queue)} ta.")
         print("Joylandi:", v["title"])
         return
     print("Navbat bo'sh.")
@@ -222,15 +297,20 @@ def publish(queue):
 def main():
     if not (BOT_TOKEN and GEMINI_KEY):
         sys.exit("BOT_TOKEN yoki GEMINI_API_KEY yo'q.")
-    state, queue = load(STATE, {}), load(QUEUE, [])
+    state, queue, auto = load(STATE, {}), load(QUEUE, []), load(AUTO, [])
     try:
         intake(state, queue)
+        scrape(state, auto)
     finally:
         save(STATE, state)
         save(QUEUE, queue)
+        save(AUTO, auto)
     if os.environ.get("INTAKE_ONLY") != "1":
-        publish(queue)
-        save(QUEUE, queue)
+        try:
+            publish(queue, auto)
+        finally:
+            save(QUEUE, queue)
+            save(AUTO, auto)
 
 
 if __name__ == "__main__":

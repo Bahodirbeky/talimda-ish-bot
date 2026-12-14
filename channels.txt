@@ -1,0 +1,41 @@
+# Kuzatiladigan ochiq kanallar (har qatorda bittadan). # bilan boshlangan qator hisobga olinmaydi.
+# Ta'limga oid kanallar
+beminnatvakant_ish
+Beminnatvakansiya_ishlar
+Talim_link
+TALIMDAN_ISH_TOPISH
+Talabalarga_ishlar
+talimdanishtopish
+# Rasmiy davlat vakansiyalari
+vacancygovuz
+# Umumiy vakansiya kanallari (ta'limga oidlari kalit so'zlar bilan saralanadi)
+ishbor_vakansiya_ozbekistonda
+manavakansiya_uz
+jobtoptashkent
+ish_bor_toshkent_kerak_vakansiya
+vakansiya_ishchikerak_toshkent
+toshkent_ish_bor_elonlari
+clozjobs
+Ishdasiz
+# tgstat'dan qo'shilganlar (umumiy, viloyatlar)
+andijon_namangan_fargona_bor
+ishtopuz_rasmiy
+fargona_ish_bor_margilon_ish
+samarqand_ish_bor_elon
+ish_bor_andijo
+IshBoruz01
+ishtoparuz_kanal
+Andijonda_Namangandaa_Fargonada
+ishchi_jizax_jizzax
+toshkent_ishlar_bormi
+Navoiy_kerak_ishchi
+samarqand_urgut_ish
+rabotavuzbekistann
+Xorazm_ish_bor_elonlar
+andijonda_ishbor_kerak
+vacancy_argos
+ishchi_surxondaryo_termiz
+ish_qidiring
+sirdaryo_ishchi_guliston
+ish_bor_ishchi_kerak_ish_kerak
+ish_keremi

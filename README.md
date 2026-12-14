@@ -9,4 +9,8 @@ kanalga joylaydi.
 - `/navbat` — navbatda nechta vakansiya borligini ko'rsatadi.
 - Faqat kanal adminlarining xabarlari qabul qilinadi.
 
+**Kanallardan avtomatik:** `channels.txt` dagi ochiq kanallarning oxirgi 24 soatdagi postlari o'qiladi,
+ta'limga oidlari kalit so'zlar va Gemini bilan saralanadi. Adminlar yuborgan vakansiyalar birinchi navbatda chiqadi.
+Kanal qo'shish/olib tashlash — `channels.txt` ni tahrirlang.
+
 **Sozlash:** post matni uslubi — `bot.py` → `PROMPT`; jadval — `.github/workflows/post.yml` → `cron`.
