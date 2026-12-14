@@ -1,20 +1,12 @@
-# @talabalar_uchun_ish — avtomatik vakansiya boti
+# @talabalar_uchun_ish — vakansiya boti
 
-hh.uz'dan o'qituvchilar, talabalar va ta'lim muassasalaridagi istalgan lavozim bo'yicha vakansiyalarni topib,
-har soatda (07:00–22:00) eng yangisini **o'zbek tilida** rasm + shablon matn bilan kanalga joylaydi.
+**Qanday ishlaydi:** kanal adminlari @talimda_ish_vakansiya_bot ga vakansiya matnini, skrinshotlarini
+yoki forward qilingan postni yuboradi. Bot har 30 daqiqada yangi xabarlarni navbatga oladi va
+har soatda (07:00–22:00) navbatdagi 1 ta vakansiyani o'zbek tilida, logo ranglaridagi karta bilan
+kanalga joylaydi.
 
-Faqat: tasdiqlangan ish beruvchi · ochiq e'lon · ta'limga/talabalarga mos. Telefon/Telegram bo'lsa postda ko'rsatiladi, bo'lmasa hh.uz orqali ariza havolasi qo'yiladi.
-Bir vakansiya ikki marta chiqmaydi.
+- Bir vakansiyaga tegishli matn va rasmlarni 3 daqiqa ichida ketma-ket yuboring — bitta post bo'ladi.
+- `/navbat` — navbatda nechta vakansiya borligini ko'rsatadi.
+- Faqat kanal adminlarining xabarlari qabul qilinadi.
 
-## Sozlash
-
-- **Qidiruv so'zlari:** `bot.py` → `SEARCHES` ro'yxati.
-- **Post matni (tarjima uslubi):** `bot.py` → `PROMPT`.
-- **Vaqt oralig'i:** `.github/workflows/post.yml` → `cron` (UTC vaqtda; Toshkent = UTC+5).
-- **Boshqa kanal:** Settings → Variables → `CHANNEL` = `@kanal_nomi`.
-
-## Muammo bo'lsa
-
-- Actions'da `403` (hh.ru) xatosi chiqsa: dev.hh.ru'da ilova ro'yxatdan o'tkazib, tokenni `HH_TOKEN` secret sifatida qo'shing.
-- `Telegram xatosi: 400 chat not found` — bot kanalga admin qilinmagan yoki `CHANNEL` noto'g'ri.
-- `GEMINI_API_KEY yo'q` — Secrets'ga kalit qo'shilmagan.
+**Sozlash:** post matni uslubi — `bot.py` → `PROMPT`; jadval — `.github/workflows/post.yml` → `cron`.
