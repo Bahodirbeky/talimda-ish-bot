@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-montserrat
+      - run: mkdir -p fonts && curl -sSfL -o fonts/Montserrat.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
       - run: pip install -r requirements.txt
       - name: Vakansiya joylash
         env:
