@@ -25,6 +25,21 @@ jobs:
           cache: pip
       - run: mkdir -p fonts && curl -sSfL -o fonts/Montserrat.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
       - run: pip install -r requirements.txt
+      - name: Tekshiruv
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, requests
+          t = os.environ["BOT_TOKEN"]
+          me = requests.get(f"https://api.telegram.org/bot{t}/getMe").json()
+          print("Bot:", me.get("result", {}).get("username"), me.get("description", ""))
+          wh = requests.get(f"https://api.telegram.org/bot{t}/getWebhookInfo").json()["result"]
+          print("Webhook:", wh.get("url") or "yo'q", "| kutayotgan xabarlar:", wh.get("pending_update_count"))
+          g = requests.get("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash?key=" + os.environ["GEMINI_API_KEY"])
+          print("Gemini:", g.status_code, g.text[:200] if g.status_code != 200 else "OK")
+          PY
       - name: Vakansiya joylash
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
