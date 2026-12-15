@@ -22,6 +22,7 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 GROUP_GAP = 180  # bir odamning 3 daqiqa ichidagi xabarlari = bitta vakansiya
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 CHANNELS_FILE = ROOT / "channels.txt"
+MIN_SALARY = 4_000_000  # kanallardan olinganlar uchun eng kam oylik (so'm); 0 = ko'rsatilmagan
 MAX_AGE_H = 24  # kanallardan faqat oxirgi 24 soatdagi postlar olinadi
 KEYWORDS = [
     "o'qituvchi", "oʻqituvchi", "o‘qituvchi", "oqituvchi", "ustoz", "maktab", "o'quv markaz", "oquv markaz",
@@ -31,6 +32,14 @@ KEYWORDS = [
     "student", "stajyor", "stajor", "amaliyot", "universitet", "litsey", "akademiya", "academy", "school",
     "teacher", "tutor", "ta'lim", "taʼlim", "ta’lim", "учител", "преподав", "педагог", "репетитор",
     "воспитат", "школ", "учебн", "студент", "стаж", "методист", "вуз", "колледж", "лицей",
+    # onlayn / masofaviy ishlar
+    "onlayn", "online", "masofaviy", "masofadan", "remote", "udalen", "удален", "удалён", "дистанцион",
+]
+# Kredit, qarz, nasiya va karta reklamalari umuman olinmaydi
+BLOCK = [
+    "kredit", "credit", "qarz ber", "mikroqarz", "mikrokredit", "nasiya", "muddatli to'lov", "ipoteka",
+    "karta oching", "karta ochib", "kartaga pul", "foizsiz", "кредит", "займ", "микрозайм", "рассрочк",
+    "ипотек", "долг", "без процент", "pul ishlash", "tez pul", "kuniga 100$", "investitsiya kiriting",
 ]
 
 
@@ -144,7 +153,7 @@ def scrape(state, auto):
             box = msg.select_one("div.tgme_widget_message_text")
             text = box.get_text("\n", strip=True) if box else ""
             low = text.lower()
-            if len(text) < 60 or not any(k in low for k in KEYWORDS):
+            if len(text) < 60 or not any(k in low for k in KEYWORDS) or any(b in low for b in BLOCK):
                 continue
             h = hashlib.md5(re.sub(r"\W", "", low)[:400].encode()).hexdigest()
             if h in seen:
@@ -180,9 +189,18 @@ Qoidalar:
   "link": ariza havolasi (hh.uz yoki forma) bo'lsa. Faqat matn/rasmda aniq yozilganlarini ol.
 - "for_students": talabalar uchun mos bo'lsa true.
 - "relevant": o'qituvchi/pedagog, ta'lim muassasasi (maktab, o'quv markazi, OTM, bog'cha) dagi istalgan
-  lavozim yoki talabalar uchun ish bo'lsa true. Repetitorning o'z kursini reklama qilishi vakansiya EMAS.
+  lavozim, talabalar uchun ish YOKI ishonchli tashkilotning onlayn/masofaviy ishi bo'lsa true.
+  Repetitorning o'z kursini reklama qilishi vakansiya EMAS.
+- "is_credit": kredit, qarz, mikroqarz, nasiya, bo'lib to'lash, bank kartasi ochish yoki shunga oid
+  reklama/sotuv ishi bo'lsa true (bunday e'lon umuman chiqmaydi).
+- "trust": 1-10 ishonchlilik bahosi. Past baho: ish beruvchi nomi yo'q, oldindan to'lov/depozit/kurs puli
+  so'raladi, "uydan kuniga 100$", tarmoq marketingi, aniq vazifa yo'q, faqat noma'lum @username.
+  Yuqori baho: tashkilot nomi, manzil yoki rasmiy sayt, aniq vazifa va talablar bor.
+- "salary_uzs": oylik maoshning so'mdagi taxminiy qiymati (diapazon bo'lsa yuqorisi; $ bo'lsa 1$=12 700 so'm);
+  ko'rsatilmagan bo'lsa 0.
+- "is_online": ish onlayn/masofaviy bo'lsa true.
 - Boshqa kanallarning reklama/obuna qatorlarini (masalan "kanalimizga obuna bo'ling") e'tiborsiz qoldir.
-Format: {"is_vacancy":bool,"relevant":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
+Format: {"is_vacancy":bool,"relevant":bool,"is_credit":bool,"trust":int,"salary_uzs":int,"is_online":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
 "experience":str,"requirements":[str],"duties":[str],"conditions":[str],"phones":[str],"telegram":[str],
 "link":str,"for_students":bool}
 
@@ -244,7 +262,8 @@ def build_caption(v):
         contact.append(f"🔗 <a href=\"{html.escape(v['link'])}\">Ariza topshirish</a>")
     if len(contact) == 2:
         contact = []
-    tags = ["#vakansiya"] + (["#talabalar_uchun"] if v.get("for_students") else [])
+    tags = ["#vakansiya"] + (["#talabalar_uchun"] if v.get("for_students") else []) \
+        + (["#onlayn_ish"] if v.get("is_online") else [])
     tail = ["", " ".join(tags), "",
             "✅ @talabalar_uchun_ish — ta'lim va boshqa sohalardagi eng sara vakansiyalar bizning kanalda!"]
     for n in (3, 2, 1, 0):  # 1024 belgiga sig'dirish
@@ -272,7 +291,7 @@ def notify(item, text):
 
 def publish(queue, auto):
     tries = 0
-    while (queue or auto) and tries < 8:
+    while (queue or auto) and tries < 12:
         tries += 1
         item = queue.pop(0) if queue else auto.pop(0)
         src = item.get("source") or "admin"
@@ -281,6 +300,12 @@ def publish(queue, auto):
         except Exception as e:
             print(f"[{src}] Gemini xatosi: {e}")
             notify(item, f"❌ Vakansiyani o'qib bo'lmadi: {e}")
+            continue
+        trust, sal = int(v.get("trust") or 0), int(v.get("salary_uzs") or 0)
+        low_quality = item.get("source") and (trust < 7 or (0 < sal < MIN_SALARY) or (sal == 0 and trust < 8))
+        if v.get("is_credit") or low_quality:
+            print(f"[{src}] sifat filtri: credit={v.get('is_credit')} trust={trust} salary={sal} title={v.get('title')!r}")
+            notify(item, "⚠️ Bu e'lon kredit/ishonchsiz deb topildi, joylanmadi.")
             continue
         if not v.get("is_vacancy") or not v.get("title") or (item.get("source") and not v.get("relevant")):
             print(f"[{src}] o'tkazildi: is_vacancy={v.get('is_vacancy')} relevant={v.get('relevant')} title={v.get('title')!r}")
