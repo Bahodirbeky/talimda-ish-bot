@@ -23,18 +23,19 @@ GROUP_GAP = 180  # bir odamning 3 daqiqa ichidagi xabarlari = bitta vakansiya
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 CHANNELS_FILE = ROOT / "channels.txt"
 MAX_AGE_H = 24  # kanallardan faqat oxirgi 24 soatdagi postlar olinadi
+MIN_SALARY = 4_000_000   # kanallardan olinganlar uchun eng kam oylik (so'm); 0 = ko'rsatilmagan
 HIGH_SALARY = 6_000_000  # shundan yuqori maoshli ishonchli ishlar soha bo'yicha cheklanmaydi
 MIN_TRUST = 7            # Gemini ishonchlilik bahosi (1-10) shundan past bo'lsa joylanmaydi
 EVAL_PER_RUN = 6         # har soatda kanallardan nechta yangi vakansiya baholanadi
 # Kredit, qarz, nasiya va shunga o'xshash e'lonlar umuman olinmaydi
 CREDIT_RE = re.compile(
     r"(?<!ak)kredit|(?<!ac)credit|qarz|nasiya|mikroqarz|mikrozaym|zaym|lombard|garov|ipoteka|muddatli to.lov|"
-    r"bo.lib to.lash|(?<!ак)кредит|займ|микрозайм|долг|рассрочк|ломбард|залог|ипотек", re.I)
+    r"bo.lib to.lash|karta oching|karta ochib|kartaga pul|foizsiz|без процент|(?<!ак)кредит|займ|микрозайм|долг|рассрочк|ломбард|залог|ипотек", re.I)
 # Firibgarlik belgilari: bunday e'lonlar olinmaydi
 SCAM_RE = re.compile(
     r"oldindan to.lov|to.lov qilib|ro.yxatdan o.tish puli|depozit|kriptovalyuta|kripto|forex|binary|"
     r"stavka|kazino|casino|1xbet|betting|like bosib|layk bosib|kuniga \$?\d+ ?\$|passiv daromad|"
-    r"tarmoqli marketing|network marketing|mlm|предоплат|крипт|казино|ставк|пассивн", re.I)
+    r"tarmoqli marketing|network marketing|mlm|pul ishlash|tez pul|investitsiya kiriting|предоплат|крипт|казино|ставк|пассивн", re.I)
 ONLINE_WORDS = ["onlayn", "online", "masofaviy", "masofadan", "remote", "uydan turib", "удален", "удалён",
                 "дистанцион", "онлайн"]
 KEYWORDS = [
@@ -341,6 +342,9 @@ def check(v, from_channel):
         return False, f"ishonchsiz (trust={trust}, {v.get('red_flags')})"
     if not (v.get("phones") or v.get("telegram") or v.get("link")):
         return False, "kontakt yo'q"
+    sal = num(v.get("salary_uzs"))
+    if 0 < sal < MIN_SALARY or (sal == 0 and trust < 8):
+        return False, f"maosh past yoki ko'rsatilmagan (maosh={sal}, trust={trust})"
     if v.get("relevant"):
         return True, ""
     if v.get("online") and v.get("employer"):
