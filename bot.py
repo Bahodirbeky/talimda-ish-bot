@@ -81,6 +81,10 @@ def intake(state, queue):
             tg("sendMessage", chat_id=chat, text="Bu bot faqat kanal adminlari uchun.")
             continue
         text = m.get("text") or m.get("caption") or ""
+        urls = [e["url"] for e in (m.get("entities") or []) + (m.get("caption_entities") or [])
+                if e.get("type") == "text_link" and e.get("url")]
+        if urls:  # "Anketani to'ldiring" kabi yashirin havolalarni ham olish
+            text += "\n\nHavolalar: " + " ".join(urls)
         if text.startswith("/start"):
             tg("sendMessage", chat_id=chat, text="Vakansiya matnini, skrinshotini yoki postni yuboring — "
                "navbatga qo'shib, har soatda kanalga joylayman.\n/navbat — navbatni ko'rish")
@@ -154,6 +158,10 @@ def scrape(state, auto):
                 continue
             box = msg.select_one("div.tgme_widget_message_text")
             text = box.get_text("\n", strip=True) if box else ""
+            hrefs = [a.get("href") for a in (box.select("a[href]") if box else [])
+                     if a.get("href", "").startswith(("http", "tg:", "tel:"))]
+            if hrefs:
+                text += "\n\nHavolalar: " + " ".join(dict.fromkeys(hrefs))
             low = text.lower()
             if len(text) < 60 or not any(k in low for k in KEYWORDS) or any(b in low for b in BLOCK):
                 continue
@@ -236,7 +244,8 @@ Qoidalar:
 - "experience": talab qilinadigan tajriba (masalan "1–3 yil" yoki "Tajriba shart emas"), bo'lmasa "".
 - "requirements": 2–4 ta asosiy talab; "duties": 1–3 ta vazifa; "conditions": 0–3 ta qulaylik (har biri 70 belgigacha).
 - "phones": telefon raqamlari ro'yxati (+998 XX XXX XX XX ko'rinishida), "telegram": @username lar ro'yxati,
-  "link": ariza havolasi (hh.uz yoki forma) bo'lsa. Faqat matn/rasmda aniq yozilganlarini ol.
+  "link": ariza havolasi (Google forma, sayt, hh.uz, t.me bot) bo'lsa — "Havolalar:" qatoridagi
+  ariza/anketa/bog'lanishga oid havolani ol. Faqat matn/rasmda aniq yozilganlarini ol.
 - "for_students": talabalar uchun mos bo'lsa true.
 - "relevant": o'qituvchi/pedagog, ta'lim muassasasi (maktab, o'quv markazi, OTM, bog'cha) dagi istalgan
   lavozim, talabalar uchun ish YOKI ishonchli tashkilotning onlayn/masofaviy ishi bo'lsa true.
@@ -349,6 +358,10 @@ def reject_reason(v, item):
         return "kredit"
     if not v.get("is_vacancy") or not v.get("title"):
         return "vakansiya emas"
+    src = (item.get("source") or "").lower()
+    tgs = [t for t in v.get("telegram") or [] if t.lstrip("@").lower() != src]
+    if not (v.get("phones") or tgs or v.get("link") or item.get("link")):
+        return "bog'lanish ma'lumoti (telefon, Telegram yoki havola) yo'q"
     if not item.get("source"):  # admin yuborgan: faqat kredit va vakansiya emasligi tekshiriladi
         return None
     if v.get("kpi_only"):
