@@ -40,6 +40,8 @@ BLOCK = [
     "kredit", "credit", "qarz ber", "mikroqarz", "mikrokredit", "nasiya", "muddatli to'lov", "ipoteka",
     "karta oching", "karta ochib", "kartaga pul", "foizsiz", "кредит", "займ", "микрозайм", "рассрочк",
     "ипотек", "долг", "без процент", "pul ishlash", "tez pul", "kuniga 100$", "investitsiya kiriting",
+    "kuniga 300", "kuniga 500", "faqat telefon kerak", "tajribasiz 1000$", "oson daromad", "без вложений",
+    "пассивный доход", "легкий заработок", "лёгкий заработок",
 ]
 
 
@@ -246,9 +248,12 @@ Qoidalar:
   Yuqori baho: tashkilot nomi, manzil yoki rasmiy sayt, aniq vazifa va talablar bor.
 - "salary_uzs": oylik maoshning so'mdagi taxminiy qiymati (diapazon bo'lsa yuqorisi; $ bo'lsa 1$=12 700 so'm);
   ko'rsatilmagan bo'lsa 0.
-- "is_online": ish onlayn/masofaviy bo'lsa true.
+- "is_online": ish onlayn/masofaviy bo'lsa true. "one_time": bir martalik/loyiha ishi bo'lsa true.
+- "kpi_only": belgilangan oylik yo'q, faqat foiz/KPI/bonus/sotuvdan ulush to'lansa true.
+- "overpromise": haddan tashqari katta va'da ("tajribasiz oyiga 1000$", "kuniga 300 ming",
+  "uydan oson pul", aniq vazifasiz katta daromad) bo'lsa true.
 - Boshqa kanallarning reklama/obuna qatorlarini (masalan "kanalimizga obuna bo'ling") e'tiborsiz qoldir.
-Format: {"is_vacancy":bool,"relevant":bool,"is_credit":bool,"trust":int,"salary_uzs":int,"is_online":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
+Format: {"is_vacancy":bool,"relevant":bool,"is_credit":bool,"kpi_only":bool,"overpromise":bool,"one_time":bool,"trust":int,"salary_uzs":int,"is_online":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
 "experience":str,"requirements":[str],"duties":[str],"conditions":[str],"phones":[str],"telegram":[str],
 "link":str,"for_students":bool}
 
@@ -311,7 +316,7 @@ def build_caption(v):
     if len(contact) == 2:
         contact = []
     tags = ["#vakansiya"] + (["#talabalar_uchun"] if v.get("for_students") else []) \
-        + (["#onlayn_ish"] if v.get("is_online") else [])
+        + (["#onlayn_ish"] if v.get("is_online") else []) + (["#bir_martalik"] if v.get("one_time") else [])
     tail = ["", " ".join(tags), "",
             "✅ @talabalar_uchun_ish — ta'lim va boshqa sohalardagi eng sara vakansiyalar bizning kanalda!"]
     for n in (3, 2, 1, 0):  # 1024 belgiga sig'dirish
@@ -337,45 +342,100 @@ def notify(item, text):
         tg("sendMessage", chat_id=item["chat"], text=text)
 
 
+def reject_reason(v, item):
+    """Kanalga chiqmaydigan e'lon sababini qaytaradi (bo'lmasa None)."""
+    trust, sal = int(v.get("trust") or 0), int(v.get("salary_uzs") or 0)
+    if v.get("is_credit"):
+        return "kredit"
+    if not v.get("is_vacancy") or not v.get("title"):
+        return "vakansiya emas"
+    if not item.get("source"):  # admin yuborgan: faqat kredit va vakansiya emasligi tekshiriladi
+        return None
+    if v.get("kpi_only"):
+        return "faqat KPI/foiz"
+    if v.get("overpromise"):
+        return "katta va'da"
+    if not v.get("relevant"):
+        return "mavzuga mos emas"
+    if trust < 7:
+        return f"ishonch past ({trust})"
+    if 0 < sal < MIN_SALARY:
+        return f"oylik past ({sal})"
+    if sal == 0 and trust < 8:
+        return "oylik yozilmagan"
+    return None
+
+
+def score(v):
+    return int(v.get("trust") or 0) * 2 + min(int(v.get("salary_uzs") or 0), 20_000_000) / 2_000_000
+
+
+def evaluate(item):
+    if "v" not in item:
+        item["v"] = gemini(item)
+    return item["v"]
+
+
+def post(item, v):
+    if item.get("link") and not v.get("link"):
+        v["link"] = item["link"]  # OLX e'loni: ariza OLX sahifasi orqali
+    if item.get("source"):  # manba kanal username'ini kontaktlardan olib tashlash
+        v["telegram"] = [t for t in v.get("telegram") or [] if t.lstrip("@").lower() != item["source"].lower()]
+    img = ROOT / "card.png"
+    make_card(card_data(v), img)
+    cap = build_caption(v)
+    if DRY_RUN:
+        print(cap)
+    else:
+        with open(img, "rb") as f:
+            msg = tg("sendPhoto", chat_id=CHANNEL, caption=cap, parse_mode="HTML", files={"photo": f})
+        notify(item, f"📢 Joylandi: https://t.me/{CHANNEL.lstrip('@')}/{msg['message_id']}")
+    print("Joylandi:", v["title"], "| ball:", score(v))
+
+
 def publish(queue, auto):
-    tries = 0
-    while (queue or auto) and tries < 12:
-        tries += 1
-        item = queue.pop(0) if queue else auto.pop(0)
-        src = item.get("source") or "admin"
+    # 1) Admin yuborganlar birinchi
+    while queue:
+        item = queue[0]
         try:
-            v = gemini(item)
+            v = evaluate(item)
         except Exception as e:
-            print(f"[{src}] Gemini xatosi: {e}")
-            notify(item, f"❌ Vakansiyani o'qib bo'lmadi: {e}")
+            item["fails"] = item.get("fails", 0) + 1
+            print(f"[admin] Gemini xatosi ({item['fails']}): {e}")
+            if item["fails"] >= 3:
+                queue.pop(0)
+                notify(item, f"❌ Vakansiyani 3 marta o'qib bo'lmadi: {e}")
+            return  # navbatda qoladi, keyingi safar qayta uriniladi
+        queue.pop(0)
+        why = reject_reason(v, item)
+        if why:
+            print(f"[admin] rad etildi: {why}")
+            notify(item, f"⚠️ Joylanmadi: {why}.")
             continue
-        trust, sal = int(v.get("trust") or 0), int(v.get("salary_uzs") or 0)
-        low_quality = item.get("source") and (trust < 7 or (0 < sal < MIN_SALARY) or (sal == 0 and trust < 8))
-        if v.get("is_credit") or low_quality:
-            print(f"[{src}] sifat filtri: credit={v.get('is_credit')} trust={trust} salary={sal} title={v.get('title')!r}")
-            notify(item, "⚠️ Bu e'lon kredit/ishonchsiz deb topildi, joylanmadi.")
-            continue
-        if not v.get("is_vacancy") or not v.get("title") or (item.get("source") and not v.get("relevant")):
-            print(f"[{src}] o'tkazildi: is_vacancy={v.get('is_vacancy')} relevant={v.get('relevant')} title={v.get('title')!r}")
-            notify(item, "⚠️ Bu xabarda vakansiya topilmadi, o'tkazib yubordim.")
-            continue
-        if item.get("link") and not v.get("link"):
-            v["link"] = item["link"]  # OLX e'loni: ariza OLX sahifasi orqali
-        if item.get("source"):  # manba kanal username'ini kontaktlardan olib tashlash
-            v["telegram"] = [t for t in v.get("telegram") or [] if t.lstrip("@").lower() != item["source"].lower()]
-        img = ROOT / "card.png"
-        make_card(card_data(v), img)
-        cap = build_caption(v)
-        if DRY_RUN:
-            print(cap)
-        else:
-            with open(img, "rb") as f:
-                msg = tg("sendPhoto", chat_id=CHANNEL, caption=cap, parse_mode="HTML", files={"photo": f})
-            link = f"https://t.me/{CHANNEL.lstrip('@')}/{msg['message_id']}"
-            notify(item, f"📢 Joylandi: {link}\nNavbatda qoldi: {len(queue)} ta.")
-        print("Joylandi:", v["title"])
+        post(item, v)
         return
-    print("Joylanadigan vakansiya topilmadi.")
+    # 2) Kanallar va OLX'dan: 6 tagacha nomzodni ko'rib, eng yaxshisini tanlash
+    good, checked = [], 0
+    while auto and checked < 6:
+        item = auto.pop(0)
+        checked += 1
+        try:
+            v = evaluate(item)
+        except Exception as e:
+            print(f"[{item.get('source')}] Gemini xatosi: {e}")
+            continue
+        why = reject_reason(v, item)
+        if why:
+            print(f"[{item.get('source')}] rad etildi: {why} | {v.get('title')!r}")
+            continue
+        good.append(item)
+    if not good:
+        print("Joylanadigan vakansiya topilmadi.")
+        return
+    good.sort(key=lambda it: score(it["v"]), reverse=True)
+    best = good.pop(0)
+    auto[:0] = good  # qolgan yaxshilari keyingi soatga (qayta baholanmaydi)
+    post(best, best["v"])
 
 
 def main():
