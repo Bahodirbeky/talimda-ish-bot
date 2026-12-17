@@ -125,3 +125,53 @@ if __name__ == "__main__":
     make_card({"title": "Ingliz tili (IELTS) o'qituvchisi", "employer": "Cambridge Learning Centre",
                "salary": "8 000 000 – 12 000 000 so'm", "city": "Toshkent",
                "schedule": "Erkin grafik", "experience": "1–3 yil"}, "/home/claude/namuna-karta.png")
+
+
+def make_info_card(d, out):
+    """Foydali post kartasi: yorliq, sarlavha va 3 ta asosiy band."""
+    img = Image.new("RGB", (W, H), GREEN)
+    dr = ImageDraw.Draw(img)
+    dr.ellipse((640, -300, 1380, 440), fill=GREEN_L)
+    dr.ellipse((-220, 820, 240, 1280), fill=GREEN_D)
+    M = 80
+
+    draw_logo(img, M - 6, 56, 150)
+    label = d.get("label", "FOYDALI")
+    tag = font("ExtraBold", 30)
+    tx = M + 170
+    tw = dr.textlength(label, font=tag)
+    dr.rounded_rectangle((tx, 101, tx + tw + 56, 161), radius=30, fill=YELLOW)
+    dr.text((tx + 28, 131), label, font=tag, fill=GREEN, anchor="lm")
+
+    # Sarlavha
+    y = 250
+    for size, mx in ((70, 3), (60, 3), (52, 4)):
+        tf = font("ExtraBold", size)
+        lines = wrap(dr, d["title"], tf, W - 2 * M, mx)
+        if not lines[-1].endswith("…") or size == 52:
+            break
+    for ln in lines:
+        dr.text((M, y), ln, font=tf, fill=WHITE)
+        y += int(size * 1.2)
+
+    # Asosiy bandlar
+    pts = [p for p in d.get("points") or [] if p][:3]
+    if pts:
+        y = max(y + 40, 560)
+        dr.line((M, y - 20, W - M, y - 20), fill=GREEN_L, width=3)
+        pf = font("SemiBold", 36)
+        for i, p in enumerate(pts, 1):
+            dr.ellipse((M, y, M + 56, y + 56), fill=YELLOW)
+            dr.text((M + 28, y + 28), str(i), font=font("ExtraBold", 30), fill=GREEN, anchor="mm")
+            pl = wrap(dr, p, pf, W - 2 * M - 80, 2)
+            ty = y + 28 - (len(pl) - 1) * 22
+            for ln in pl:
+                dr.text((M + 80, ty), ln, font=pf, fill=WHITE, anchor="lm")
+                ty += 44
+            y += 96 if len(pl) == 1 else 120
+
+    dr.rectangle((0, H - 90, W, H), fill=YELLOW)
+    dr.text((M, H - 45), "@talabalar_uchun_ish", font=font("ExtraBold", 34), fill=GREEN, anchor="lm")
+    dr.text((W - M, H - 45), "Ta'limdagi foydali ma'lumotlar", font=font("Bold", 26),
+            fill=GREEN, anchor="rm")
+    img.save(out)

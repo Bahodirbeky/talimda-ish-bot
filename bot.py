@@ -464,6 +464,18 @@ def main():
         save(QUEUE, queue)
         save(AUTO, auto)
     if os.environ.get("INTAKE_ONLY") != "1":
+        # Kuniga 3 marta (10:00, 15:00, 20:00) vakansiya o'rniga foydali post (useful.py)
+        try:
+            import useful
+            kind = useful.due(state)
+            if kind and not queue:
+                ok = useful.run(state, kind, tg, CHANNEL, GEMINI_KEY, GEMINI_MODEL, DRY_RUN,
+                                "✅ @talabalar_uchun_ish — ta'lim va boshqa sohalardagi eng sara vakansiyalar bizning kanalda!")
+                save(STATE, state)
+                if ok:
+                    return
+        except Exception as e:
+            print("Foydali post xatosi, vakansiya joylanadi:", e)
         try:
             publish(queue, auto)
         finally:
