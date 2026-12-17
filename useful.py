@@ -25,36 +25,57 @@ EDU_WORDS = [
     "экзамен", "образован", "педагог",
 ]
 TIP_TOPICS = [
-    "o'qituvchilar uchun: darsning birinchi 5 daqiqasida o'quvchilar diqqatini qanday jalb qilish",
-    "talabalar uchun: tajribasiz birinchi rezyume (CV) ni qanday yozish",
-    "ish izlovchilar uchun: firibgar vakansiyani qanday tanib olish",
-    "o'qituvchilar uchun: ota-onalar bilan ziddiyatsiz muloqot qilish",
-    "talabalar uchun: o'qish va ishni birga olib borishda vaqtni rejalash",
-    "ish suhbatida eng ko'p beriladigan savollarga tayyorlanish",
-    "o'qituvchilar uchun: sun'iy intellektdan darsga tayyorlanishda to'g'ri foydalanish",
-    "ota-onalar uchun: bolaning uy vazifasiga qanday yordam berish (o'rniga qilib bermasdan)",
-    "talabalar uchun: ingliz tilini har kuni 20 daqiqada mustaqil o'rganish",
-    "o'qituvchilar uchun: sinfdagi tartib-intizomni baqirmasdan saqlash",
-    "ish izlovchilar uchun: ish suhbatida maosh haqida qanday gaplashish",
-    "talabalar uchun: imtihonga oxirgi hafta qanday tayyorlanish",
-    "o'qituvchilar uchun: kasbiy charchoqning oldini olish",
-    "talabalar uchun: amaliyot (stajirovka) ni qanday topish va undan maksimal foyda olish",
-    "o'quv markazlari ustozlari uchun: yangi o'quvchini birinchi darsdayoq saqlab qolish",
-    "o'qituvchilar uchun: uy vazifasini o'quvchilar bajaradigan qilib berish",
-    "ish izlovchilar uchun: Telegram orqali ish beruvchiga to'g'ri yozish",
-    "talabalar uchun: konspektni samarali yozish usullari",
-    "o'qituvchilar uchun: zaif o'quvchini qo'llab-quvvatlash",
-    "ota-onalar uchun: bolada o'qishga qiziqish uyg'otish",
-    "talabalar uchun: birinchi ish suhbatida hayajonni yengish",
-    "o'qituvchilar uchun: o'quvchilarni baholashda adolatli va tushunarli bo'lish",
-    "ish izlovchilar uchun: onlayn ish taklifi ishonchli ekanini tekshirish",
-    "talabalar uchun: guruh loyihasida ishlash va mas'uliyatni bo'lishish",
-    "o'qituvchilar uchun: dars rejasini tez va sifatli tuzish",
-    "repetitorlar uchun: birinchi o'quvchilarni qanday topish",
-    "talabalar uchun: o'qishda motivatsiyani yo'qotmaslik",
-    "o'qituvchilar uchun: interaktiv o'yinlar bilan takrorlash darsini o'tish",
-    "ish izlovchilar uchun: ishga qabul qilingandan keyingi birinchi hafta",
-    "talabalar uchun: telefon va ijtimoiy tarmoqlarga sarflanadigan vaqtni kamaytirish",
+    # --- Ish izlovchilar va talabalar: ishga kirish ---
+    "«O'zingiz haqingizda gapirib bering» savoliga 60 soniyalik tayyor javob formulasi (hozir - o'tmish - kelajak)",
+    "«Kamchiligingiz nima?» savoliga halol, lekin sizni kuchli ko'rsatadigan javob",
+    "Ish suhbatida maosh so'ralganda birinchi raqamni qanday aytish va kam baholanib qolmaslik",
+    "Tajribasiz rezyumeda «Tajriba» bo'limini nima bilan to'ldirish: kurs ishi, ko'ngillilik, loyihalar - tayyor misollar",
+    "Ish beruvchiga Telegramda birinchi xabar: javobsiz qoladigan va javob oladigan xabar farqi, tayyor shablon",
+    "Firibgar vakansiyani 1 daqiqada tanib olish: oldindan to'lov, «trening puli», hujjat so'rash belgilari",
+    "Ish suhbati oxirida «Savollaringiz bormi?» deganda beriladigan 3 ta kuchli savol",
+    "Ish suhbatidan keyin yuboriladigan minnatdorchilik xabari shabloni va nega u sizni eslab qolishga yordam beradi",
+    "Rad javobi kelganda nima deb yozish kerak - keyingi vakansiyada sizni birinchi chaqirishlari uchun",
+    "Yangi ishda birinchi 30 kun: rahbar ko'nglidan joy olish rejasi (1-hafta, 2-hafta, 1-oy)",
+    "Onlayn ish suhbati (Zoom, Telegram qo'ng'irog'i) oldidan 10 daqiqalik tayyorgarlik cheklisti",
+    "Portfoliongiz yo'qmi? 7 kunda o'qituvchi, dizayner yoki SMM uchun boshlang'ich portfolio yig'ish",
+    "hh.uz profilini ish beruvchi o'zi topadigan qilib to'ldirish: sarlavha, ko'nikmalar, kalit so'zlar",
+    "Talaba uchun birinchi daromad: repetitorlik, tarjima, kontent - nimadan boshlash va birinchi mijozni topish",
+    # --- O'qituvchilar: dars ---
+    "Darsning birinchi 3 daqiqasi: o'quvchilar diqqatini darhol tortadigan 5 ta tayyor usul",
+    "Sinfda tinmay gapiradigan o'quvchini baqirmasdan to'xtatish: 4 bosqichli usul va tayyor iboralar",
+    "«Chiqish chiptasi»: dars oxirida 2 daqiqada kim nimani tushunmaganini bilish usuli",
+    "Uy vazifasini o'quvchilar haqiqatan bajaradigan qilish: tanlovli va 15 daqiqalik vazifa usuli",
+    "Sun'iy intellektdan (ChatGPT, Gemini) dars ishlanmasi va test tuzishda foydalanish uchun 5 ta tayyor so'rov (prompt)",
+    "Baholashni adolatli va tushunarli qilish: oddiy baholash mezonlari jadvali (rubrika) namunasi",
+    "Takrorlash darsini o'yinga aylantirish: tayyorgarliksiz o'tkaziladigan 5 ta o'yin",
+    "Kuchli o'quvchi zerikmasin, zaif o'quvchi orqada qolmasin: bitta darsda ikki darajali topshiriq berish",
+    "O'quvchilarning telefonga chalg'ishini taqiqlamasdan kamaytirish usullari",
+    "Google Forms'da 10 daqiqada avtomatik baholanadigan test tuzish: qadamma-qadam",
+    "Canva'da 15 daqiqada dars uchun chiroyli taqdimot tayyorlash sirlari",
+    "Onlayn darsda o'quvchilarni faol qilish: kamerasiz ham qatnashtiradigan usullar",
+    "O'qituvchi ovozini asrash: kun bo'yi dars o'tib ham charchamaslik uchun amaliy odatlar",
+    # --- O'qituvchilar: ota-onalar va kasb ---
+    "Ota-onaga bolasi haqida yoqimsiz xabarni ziddiyatsiz yetkazish: «fakt - ta'sir - reja» formulasi va tayyor matn",
+    "Ota-onalar Telegram guruhini tartibli boshqarish: qoidalar va tayyor e'lon matni",
+    "O'quv markaz ustozi: sinov darsidan keyin ota-onani kursga yozdiradigan suhbat",
+    "Repetitor sifatida narx belgilash va birinchi 10 ta o'quvchini topish",
+    "Ochiq darsga tayyorgarlik cheklisti: tekshiruvchilar nimaga qaraydi",
+    "O'qituvchilar uchun kasbiy charchoqning erta belgilari va har kuni qilsa bo'ladigan oddiy chora",
+    # --- Talabalar: o'qish ---
+    "Imtihonga kam vaqtda ko'p eslab qolish: «faol eslash» va «oraliq takrorlash» usuli amalda",
+    "Kurs ishi yoki diplom ishini oxirgi kunga qoldirmaslik: oxirgi muddatdan orqaga reja tuzish",
+    "Inglizcha so'zlarni yodlab, unutmaslik: kontekst va takrorlash jadvali",
+    "IELTS yoki CEFR ga mustaqil tayyorlanish: haftalik reja shabloni",
+    "Domlaga xat yoki Telegram xabar yozish odobi: tayyor shablonlar",
+    "Kitob yoki ma'ruzani o'qib unutmaslik: Kornell usulida konspekt yozish",
+    "Taqdimot va nutqdan qo'rqishni yengish: 3 kunlik tayyorgarlik usuli",
+    "Grant va stipendiyalarga oldindan tayyorlanish: qaysi hujjatlarni hozirdan yig'ib qo'yish kerak",
+    "O'qish va ishni birga olib borish: haftalik vaqt jadvali shabloni",
+    # --- Ota-onalar ---
+    "Bola bilan uy vazifasi: yordam berish va o'rniga qilib berish o'rtasidagi chegara",
+    "Bolaning bahosi tushganda suhbatni qanday boshlash: aytish kerak va aytmaslik kerak bo'lgan gaplar",
+    "Kasb tanlashda bolaga bosim o'tkazmasdan yo'naltirish: 4 ta savol",
+    "Bolaning telefondagi vaqtini janjalsiz, kelishuv orqali cheklash",
 ]
 SCAM_WORDS = ["kredit", "кредит", "nasiya", "qarz", "kripto", "stavka"]
 
@@ -177,26 +198,36 @@ def make_news(state, key, model):
 
 
 # ---------- Maslahat ----------
-TIP_PROMPT = """Sen "Ta'limda ishlar" Telegram kanali uchun foydali post yozyapsan.
+TIP_PROMPT = """Sen "Ta'limda ishlar" Telegram kanali uchun foydali post yozyapsan. Bu post saqlab qo'yiladigan,
+do'stiga yuboriladigan darajada qimmatli bo'lishi kerak.
 Mavzu: {topic}
 {style}
-Qoidalar: umumiy, isbotlangan, hamma qo'llay oladigan maslahatlar. O'ylab topilgan statistika, foiz,
-tadqiqot, qonun, sana yoki narx keltirma. Har bir band: nima qilish kerak + qisqa misol yoki tayyor ibora.
+Sifat talablari:
+- Hamma biladigan umumiy gaplar TAQIQLANADI: "vaqtni to'g'ri rejalang", "o'zingizga ishoning", "ko'p o'qing",
+  "ijobiy bo'ling" kabi. Har bir band o'quvchi avval bilmagan aniq usul, ketma-ketlik yoki ibora bersin.
+- Har bandda tayyor misol bo'lsin: aytiladigan gap, yoziladigan xabar, shablon yoki aniq harakat.
+  Tayyor iboralarni «...» qo'shtirnoq ichida yoz.
+- Mavzuni O'zbekiston sharoitiga moslab yoz (maktab, o'quv markaz, OTM, Telegram orqali ish izlash).
+- O'ylab topilgan statistika, foiz, tadqiqot, qonun moddasi, sana yoki narx keltirma.
 
 Faqat JSON qaytar:
 {{"title": "qiziqtiruvchi sarlavha: aniq foyda yoki savol, masalan «Tajribasiz ham ishga olinadigan rezyume» (55 belgigacha)",
- "intro": "1-2 gaplik kirish: muammoni o'quvchiga tanish qilib ko'rsat",
- "steps": [{{"head": "qisqa band nomi (40 belgigacha)", "text": "1-2 gap tushuntirish va misol"}}],
- "action": "bugunoq qilsa bo'ladigan 1 ta kichik qadam",
- "points": ["kartaga 3 ta juda qisqa band, har biri 40 belgigacha"],
+ "intro": "1-2 gap: o'quvchiga tanish og'riqli vaziyatni tasvirla, umumiy gap bilan boshlama",
+ "steps": [{{"head": "qisqa band nomi (40 belgigacha)", "text": "1-2 gap: nima qilish + tayyor misol yoki ibora"}}],
+ "mistake": "ko'pchilik qiladigan 1 ta xato va nega u zarar (1 gap)",
+ "action": "bugunoq 10 daqiqada qilsa bo'ladigan 1 ta aniq qadam",
+ "points": ["kartaga 3 ta eng muhim aniq harakat (har biri 40 belgigacha), alohida o'qilganda ham foydali, masalan «Ismini aytib savol bering»; «Tayyor iboralar» kabi umumiy so'z emas"],
  "tags": ["1-2 ta heshteg, masalan #o'qituvchilar_uchun"]}}
-steps soni: 4 ta."""
+steps soni: 4 ta. head oldiga raqam qo'yma."""
 
 
 def make_tip(state, key, model):
+    import random
+    order = list(range(len(TIP_TOPICS)))
+    random.Random(7).shuffle(order)  # auditoriyalar aralash chiqishi uchun doimiy tartib
     i = state.get("tip_idx", 0) % len(TIP_TOPICS)
     state["tip_idx"] = i + 1
-    d = gemini_json(TIP_PROMPT.format(topic=TIP_TOPICS[i], style=STYLE), key, model)
+    d = gemini_json(TIP_PROMPT.format(topic=TIP_TOPICS[order[i]], style=STYLE), key, model)
     if not d.get("title") or not d.get("steps"):
         return None
     d["kind"] = "maslahat"
@@ -228,7 +259,10 @@ def caption(d, tail):
         nums = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
         body = []
         for n, s in zip(nums, d.get("steps") or []):
-            body += ["", f"{n} <b>{esc(s.get('head'))}</b>", esc(s.get("text"))]
+            head_txt = re.sub(r"^\s*\d+\s*[.)]\s*", "", str(s.get("head") or ""))
+            body += ["", f"{n} <b>{esc(head_txt)}</b>", esc(s.get("text"))]
+        if d.get("mistake"):
+            body += ["", f"⚠️ <b>Ko'p uchraydigan xato:</b> {esc(d['mistake'])}"]
         if d.get("action"):
             body += ["", f"👉 <b>Bugun sinab ko'ring:</b> {esc(d['action'])}"]
     foot = ["", "#foydali " + tags if tags else "#foydali", "", tail]
@@ -237,8 +271,16 @@ def caption(d, tail):
         over = _plain_len(cap) - 1020
         head[2] = esc(str(d.get("summary") or "")[: max(80, len(str(d.get("summary") or "")) - over)]) + "…"
         cap = "\n".join(head + body + foot)
-    while _plain_len(cap) > 1024 and len(body) > 3:  # sig'masa oxirgi bandlarni qisqartirish
-        body = body[:-3] if not body[-1].startswith("👉") else body[:-2]
+    extra = [x for x in body if x.startswith(("⚠️", "👉"))]
+    steps = [x for x in body if not x.startswith(("⚠️", "👉"))]
+    while steps and steps[-1] == "":
+        steps.pop()
+    while _plain_len(cap) > 1024 and (len(steps) > 6 or extra):  # sig'masa: avval xato, keyin oxirgi band
+        if len(extra) > 1 or (extra and len(steps) <= 6):
+            extra = extra[1:]
+        else:
+            steps = steps[:-3]
+        body = steps + sum((["", x] for x in extra), [])
         cap = "\n".join(head + body + foot)
     return cap
 
