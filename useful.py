@@ -101,7 +101,19 @@ def mark_done(state):
 
 
 # ---------- Gemini ----------
+STRONG_MODEL = "gemini-3.5-flash"  # foydali postlar kuniga 3 ta: sifatli model, band bo'lsa yengiliga o'tadi
+
+
 def gemini_json(prompt, key, model):
+    for m in dict.fromkeys([STRONG_MODEL, model]):
+        try:
+            return _gemini(prompt, key, m)
+        except Exception as e:
+            print(f"Gemini ({m}) ishlamadi: {e}")
+    raise RuntimeError("Gemini javob bermadi")
+
+
+def _gemini(prompt, key, model):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6}}
@@ -216,9 +228,24 @@ Faqat JSON qaytar:
  "steps": [{{"head": "qisqa band nomi (40 belgigacha)", "text": "1-2 gap: nima qilish + tayyor misol yoki ibora"}}],
  "mistake": "ko'pchilik qiladigan 1 ta xato va nega u zarar (1 gap)",
  "action": "bugunoq 10 daqiqada qilsa bo'ladigan 1 ta aniq qadam",
- "points": ["kartaga 3 ta eng muhim aniq harakat (har biri 40 belgigacha), alohida o'qilganda ham foydali, masalan «Ismini aytib savol bering»; «Tayyor iboralar» kabi umumiy so'z emas"],
+ "points": ["kartaga 3 ta qisqa band (har biri 40 belgigacha) - har biri steps dagi 1 ta bandning qisqa nomi, shu tartibda"],
  "tags": ["1-2 ta heshteg, masalan #o'qituvchilar_uchun"]}}
-steps soni: 4 ta. head oldiga raqam qo'yma."""
+steps soni: aniq 3 ta. head oldiga raqam qo'yma. Butun matn (intro + steps + mistake + action) 750 belgidan oshmasin."""
+
+
+EDIT_PROMPT = """Sen tajribali o'qituvchi va qattiqqo'l muharrirsan. Quyida "Ta'limda ishlar" kanali uchun foydali
+post qoralamasi (JSON). Uni har bir gapma-gap tekshir va tuzat:
+- Ilmiy asossiz, shubhali yoki «miya zerikadi» kabi pseudo-ilmiy gaplarni olib tashla yoki to'g'risiga almashtir.
+- O'zbekistondagi maktab, o'quv markaz yoki OTMda amalda qo'llab bo'lmaydigan, qoidaga zid yoki
+  obro'ga putur yetkazadigan maslahatni (masalan dars o'rtasida telefonda xabar ko'rishga ruxsat) almashtir.
+- G'alati, tarjimadek yoki noto'g'ri o'zbekcha so'z va iboralarni tabiiy o'zbekchaga to'g'rila; imloni tekshir.
+- Umumiy, suv gaplarni aniq harakat va tayyor iboraga aylantir.
+- "points" aynan steps dagi 3 band bilan mos bo'lsin.
+- Butun matn 750 belgidan oshmasin. Tuzilma va maydonlar o'zgarmasin.
+Faqat tuzatilgan JSON ni qaytar.
+
+Qoralama:
+{draft}"""
 
 
 def make_tip(state, key, model):
@@ -230,6 +257,12 @@ def make_tip(state, key, model):
     d = gemini_json(TIP_PROMPT.format(topic=TIP_TOPICS[order[i]], style=STYLE), key, model)
     if not d.get("title") or not d.get("steps"):
         return None
+    try:  # muharrir bosqichi: qoralamani tekshirib, tuzatadi
+        e = gemini_json(EDIT_PROMPT.format(draft=json.dumps(d, ensure_ascii=False)), key, model)
+        if e.get("title") and e.get("steps"):
+            d = e
+    except Exception as ex:
+        print("Muharrir bosqichi o'tkazib yuborildi:", ex)
     d["kind"] = "maslahat"
     return d
 

@@ -346,6 +346,14 @@ def card_data(v):
             "experience": v.get("experience") or ""}
 
 
+def post_link(mid):
+    """Post havolasi: yopiq kanal (-100...) uchun t.me/c/..., ochiq kanal uchun t.me/username/..."""
+    ch = str(CHANNEL)
+    if ch.startswith("-100"):
+        return f"https://t.me/c/{ch[4:]}/{mid}"
+    return f"https://t.me/{ch.lstrip('@')}/{mid}"
+
+
 def notify(item, text):
     if item.get("chat"):
         tg("sendMessage", chat_id=item["chat"], text=text)
@@ -402,7 +410,7 @@ def post(item, v):
     else:
         with open(img, "rb") as f:
             msg = tg("sendPhoto", chat_id=CHANNEL, caption=cap, parse_mode="HTML", files={"photo": f})
-        notify(item, f"📢 Joylandi: https://t.me/{CHANNEL.lstrip('@')}/{msg['message_id']}")
+        notify(item, f"📢 Joylandi: {post_link(msg['message_id'])}")
     print("Joylandi:", v["title"], "| ball:", score(v))
 
 
