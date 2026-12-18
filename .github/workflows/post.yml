@@ -45,9 +45,9 @@ jobs:
             if [ $H -ge 7 ] && [ $H -le 22 ]; then
               if [ $M -lt 30 ]; then IO=0; else IO=1; fi
               echo "=== $(TZ=Asia/Tashkent date +%H:%M) (faqat yig'ish: $IO) ==="
-              INTAKE_ONLY=$IO python bot.py || echo "Xato, davom etamiz"
+              INTAKE_ONLY=$IO timeout 15m python bot.py || echo "Xato yoki 15 daqiqadan oshdi, davom etamiz"
               git add data/
-              git diff --cached --quiet || (git commit -q -m "navbat" && git pull -q --rebase && git push -q) || echo "Push xatosi"
+              git diff --cached --quiet || (git commit -q -m "navbat" && timeout 2m git pull -q --rebase && timeout 2m git push -q) || echo "Push xatosi"
             fi
             M=$((10#$(TZ=Asia/Tashkent date +%M)))
             if [ $M -lt 5 ]; then T=5; elif [ $M -lt 35 ]; then T=35; else T=65; fi
