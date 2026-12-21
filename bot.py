@@ -35,6 +35,18 @@ KEYWORDS = [
     # onlayn / masofaviy ishlar
     "onlayn", "online", "masofaviy", "masofadan", "remote", "udalen", "удален", "удалён", "дистанцион",
 ]
+# Sotuv menejeri (sales) vakansiyalari kanalga umuman chiqmaydi
+SALES = re.compile(
+    r"sotuv\s*(bo['‘ʻ`]?yicha\s*)?(menejer|manager|mutaxassis|operator|agent)|savdo\s*(menejer|agent|vakil)|"
+    r"menejer\s*(po\s*)?prodaj|менеджер\w*\s*(по\s*)?продаж|продажник|торгов\w*\s*(представител|агент)|"
+    r"sales\s*(manager|menejer|representative|agent|specialist)|sotuvchi[- ]?konsultant|продавец[- ]?консультант",
+    re.I)
+
+
+def is_sales(text):
+    return bool(SALES.search(text or ""))
+
+
 # Kredit, qarz, nasiya va karta reklamalari umuman olinmaydi
 BLOCK = [
     "kredit", "credit", "qarz ber", "mikroqarz", "mikrokredit", "nasiya", "muddatli to'lov", "ipoteka",
@@ -163,7 +175,7 @@ def scrape(state, auto):
             if hrefs:
                 text += "\n\nHavolalar: " + " ".join(dict.fromkeys(hrefs))
             low = text.lower()
-            if len(text) < 60 or not any(k in low for k in KEYWORDS) or any(b in low for b in BLOCK):
+            if len(text) < 60 or not any(k in low for k in KEYWORDS) or any(b in low for b in BLOCK) or is_sales(text[:400]):
                 continue
             h = hashlib.md5(re.sub(r"\W", "", low)[:400].encode()).hexdigest()
             if h in seen:
@@ -215,7 +227,7 @@ def scrape_olx(state, auto):
             sal = next((p.get("value", {}).get("label", "") for p in o.get("params", [])
                         if p.get("key") == "salary"), "")
             text = f"{o.get('title','')}\n\n{desc}\n\nMaosh: {sal}\nManzil: {(o.get('location') or {}).get('city', {}).get('name', '')}"
-            if any(b in text.lower() for b in BLOCK):
+            if any(b in text.lower() for b in BLOCK) or is_sales(text):
                 continue
             auto.append({"text": text[:3000], "photo_urls": [], "source": "olx", "link": url,
                          "hash": "olx" + oid, "date": o.get("created_time", "")})
@@ -250,6 +262,9 @@ Qoidalar:
 - "relevant": o'qituvchi/pedagog, ta'lim muassasasi (maktab, o'quv markazi, OTM, bog'cha) dagi istalgan
   lavozim, talabalar uchun ish YOKI ishonchli tashkilotning onlayn/masofaviy ishi bo'lsa true.
   Repetitorning o'z kursini reklama qilishi vakansiya EMAS.
+- "is_sales": sotuv menejeri, savdo agenti, sotuv operatori, sotuvchi-konsultant, "менеджер по продажам",
+  sales manager yoki asosiy vazifasi sotuv qilish bo'lgan har qanday lavozim bo'lsa true (o'quv markazidagi
+  sotuv menejeri ham) — bunday e'lon umuman chiqmaydi.
 - "is_credit": kredit, qarz, mikroqarz, nasiya, bo'lib to'lash, bank kartasi ochish yoki shunga oid
   reklama/sotuv ishi bo'lsa true (bunday e'lon umuman chiqmaydi).
 - "trust": 1-10 ishonchlilik bahosi. Past baho: ish beruvchi nomi yo'q, oldindan to'lov/depozit/kurs puli
@@ -262,7 +277,7 @@ Qoidalar:
 - "overpromise": haddan tashqari katta va'da ("tajribasiz oyiga 1000$", "kuniga 300 ming",
   "uydan oson pul", aniq vazifasiz katta daromad) bo'lsa true.
 - Boshqa kanallarning reklama/obuna qatorlarini (masalan "kanalimizga obuna bo'ling") e'tiborsiz qoldir.
-Format: {"is_vacancy":bool,"relevant":bool,"is_credit":bool,"kpi_only":bool,"overpromise":bool,"one_time":bool,"trust":int,"salary_uzs":int,"is_online":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
+Format: {"is_vacancy":bool,"relevant":bool,"is_credit":bool,"is_sales":bool,"kpi_only":bool,"overpromise":bool,"one_time":bool,"trust":int,"salary_uzs":int,"is_online":bool,"title":str,"employer":str,"salary":str,"city":str,"schedule":str,"format":str,
 "experience":str,"requirements":[str],"duties":[str],"conditions":[str],"phones":[str],"telegram":[str],
 "link":str,"for_students":bool}
 
@@ -364,6 +379,8 @@ def reject_reason(v, item):
     trust, sal = int(v.get("trust") or 0), int(v.get("salary_uzs") or 0)
     if v.get("is_credit"):
         return "kredit"
+    if v.get("is_sales") or is_sales(v.get("title")) or is_sales(item.get("text")):
+        return "sotuv menejeri"
     if not v.get("is_vacancy") or not v.get("title"):
         return "vakansiya emas"
     src = (item.get("source") or "").lower()
