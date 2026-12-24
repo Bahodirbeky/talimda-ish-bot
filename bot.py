@@ -77,9 +77,15 @@ def save(p, obj):
 
 # ---------- 1. Yangi xabarlarni navbatga olish ----------
 def intake(state, queue):
+    fast = os.environ.get("FAST") == "1"
+    ups = tg("getUpdates", offset=state.get("offset", 0), timeout=0, allowed_updates='["message"]')
+    if fast and not ups:
+        return  # tezkor tekshiruv: yangi xabar yo'q
+    if fast and time.time() - max(u.get("message", {}).get("date", 0) for u in ups) < 60:
+        print("Xabarlar hali kelyapti, 1 daqiqa kutamiz")  # matn + skrinshotlar bitta post bo'lishi uchun
+        return
     admins = {a["user"]["id"] for a in tg("getChatAdministrators", chat_id=CHANNEL)
               if not a["user"].get("is_bot")}
-    ups = tg("getUpdates", offset=state.get("offset", 0), timeout=0, allowed_updates='["message"]')
     print(f"Adminlar: {len(admins)} ta, botga yangi xabarlar: {len(ups)} ta")
     groups = []  # [{user, chat, last_date, text:[], photos:[], media_group}]
     for u in ups:
@@ -134,7 +140,7 @@ def intake(state, queue):
             continue
         seen.add(h)
         queue.append({"text": body, "photos": g["photos"][:4], "chat": g["chat"], "hash": h})
-        tg("sendMessage", chat_id=g["chat"], text=f"✅ Navbatga qo'shildi (birinchi navbatda chiqadi). Navbatda: {len(queue)} ta.")
+        tg("sendMessage", chat_id=g["chat"], text="✅ Qabul qilindi. 1–2 daqiqada kanalga chiqadi.")
     state["hashes"] = list(seen)[-3000:]
 
 
@@ -480,6 +486,19 @@ def main():
     if not (BOT_TOKEN and GEMINI_KEY):
         sys.exit("BOT_TOKEN yoki GEMINI_API_KEY yo'q.")
     state, queue, auto = load(STATE, {}), load(QUEUE, []), load(AUTO, [])
+    if os.environ.get("FAST") == "1":
+        # Tezkor rejim (har daqiqa): adminlar botga yuborgan vakansiyani darhol joylash
+        try:
+            intake(state, queue)
+        finally:
+            save(STATE, state)
+            save(QUEUE, queue)
+        if queue:
+            try:
+                publish(queue, [])
+            finally:
+                save(QUEUE, queue)
+        return
     try:
         intake(state, queue)
         scrape_olx(state, auto)
