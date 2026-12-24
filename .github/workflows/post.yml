@@ -40,18 +40,25 @@ jobs:
           git config user.name "vakansiya-bot"
           git config user.email "bot@users.noreply.github.com"
           END=$((SECONDS + 330*60))
+          LAST=""
           while [ $SECONDS -lt $END ]; do
             H=$((10#$(TZ=Asia/Tashkent date +%H))); M=$((10#$(TZ=Asia/Tashkent date +%M)))
+            SLOT=""
             if [ $H -ge 7 ] && [ $H -le 22 ]; then
-              if [ $M -lt 30 ]; then IO=0; else IO=1; fi
+              if [ $M -ge 5 ] && [ $M -lt 30 ]; then SLOT="$H-0"; elif [ $M -ge 35 ]; then SLOT="$H-1"; fi
+            fi
+            if [ -n "$SLOT" ] && [ "$SLOT" != "$LAST" ]; then
+              # soatiga 2 marta: kanallardan yig'ish (:35) va 1 ta post joylash (:05)
+              LAST=$SLOT; IO=${SLOT#*-}
               echo "=== $(TZ=Asia/Tashkent date +%H:%M) (faqat yig'ish: $IO) ==="
               INTAKE_ONLY=$IO timeout 15m python bot.py || echo "Xato yoki 15 daqiqadan oshdi, davom etamiz"
-              git add data/
-              git diff --cached --quiet || (git commit -q -m "navbat" && timeout 2m git pull -q --rebase && timeout 2m git push -q) || echo "Push xatosi"
+            else
+              # har daqiqa: adminlar botga yuborgan vakansiyani darhol joylash
+              FAST=1 timeout 5m python bot.py || echo "Tezkor tekshiruvda xato, davom etamiz"
             fi
-            M=$((10#$(TZ=Asia/Tashkent date +%M)))
-            if [ $M -lt 5 ]; then T=5; elif [ $M -lt 35 ]; then T=35; else T=65; fi
-            sleep $(( (T - M) * 60 ))
+            git add data/
+            git diff --cached --quiet || (git commit -q -m "navbat" && timeout 2m git pull -q --rebase && timeout 2m git push -q) || echo "Push xatosi"
+            sleep 60
           done
       - name: Keyingi ishga tushirish
         if: always()
