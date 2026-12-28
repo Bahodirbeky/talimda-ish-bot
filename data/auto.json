@@ -1,10 +1,10 @@
 [
  {
-  "text": "#vakansiya\nHaydovchi kerak\n🏛\nIsh beruvchi:\nSupermarket\n💰\nMaosh:\n5 000 000 so'm dan\n🗺\nManzil:\nToshkent sh, Mirzo Ulug‘bek tumani\n⏰\nIsh vaqti:\nTo'liq stavka, Oflayn\n✅\nTalablar:\n• 28–40 yosh oralig‘ida bo'lish\n• Rus tilini bilish\n• Toshkent ko‘chalari va yo‘llarini yaxshi bilish\n🤝\nVazifalar:\n• Avtomobilni boshqarish va yuk tashish\n🎁\nQulayliklar:\n• Uch mahal ovqat bor\n• Oylik oyiga 2 marta beriladi\n☎️\nTEL:\n+998908089011",
+  "text": "🏛\nЧастная школа IFTIXOR приглашает на работу\n❗️\n📚\nВакансия:\nУчитель права (для русских классов).\n✅\nТребования:\n— Опыт работы не менее 3 лет;\n— Возраст: от 25 до 50 лет.\n— Стрессоустойчивость;\n— Владение русским языком на уровне C1.\n✨\nМы предлагаем:\n💼\nОфициальное трудоустройство по трудовому договору.\n📈\nВозможности профессионального развития и карьерного роста.\n🏫\nКомфортные и современные условия труда.\n⏰\nГрафик работы: с 15:00 до 16:30.\n📍\nАдрес: Ташкентский район, МСГ Кизгалдок\n, улица Кизгалдок, дом 2.\nОриентир: банкетный зал «Замона».\n📞\nТелефон:\n+998-97-144-94-32\n📲\nTelegram:\n@HR_Iftixor\n👉\nСтройте своё будущее вместе с нами!\nОставьте заявку по ссылке ниже:\n👇\nhttps://forms.gle/6zz1scEzjEr11kC56\nПрисоединяйтесь к нашей команде и вместе с нами двигайтесь к успеху!\n📍\nIsh yoki ishchi xodim topish:\n@beminnatvakant_ish\nva ta'limiy:\n@tilchi_tarjimon_jobs\nkanalidan izlang!\n🔎\nMaklersiz kvartira yoki kvartirant toping:\n@Kvartira_uylar_Tashkent\n\nHavolalar: https://t.me/HR_Iftixor https://forms.gle/6zz1scEzjEr11kC56 https://t.me/beminnatvakant_ish https://t.me/tilchi_tarjimon_jobs https://t.me/Kvartira_uylar_Tashkent",
   "photo_urls": [],
-  "source": "Beminnatvakansiya_ishlar",
-  "hash": "b61e283ff7aa4eaa00149221ffa28f49",
-  "date": "2026-12-28T09:11:49+00:00",
+  "source": "beminnatvakant_ish",
+  "hash": "11fafa28b7f19c274fee4d902a814402",
+  "date": "2026-12-28T13:19:43+00:00",
   "v": {
    "is_vacancy": true,
    "relevant": true,
@@ -13,33 +13,36 @@
    "kpi_only": false,
    "overpromise": false,
    "one_time": false,
-   "trust": 8,
-   "salary_uzs": 5000000,
+   "trust": 9,
+   "salary_uzs": 0,
    "is_online": false,
-   "title": "Haydovchi",
-   "employer": "Supermarket",
-   "salary": "5 000 000 so'm dan",
-   "city": "Toshkent, Mirzo Ulug‘bek tumani",
-   "schedule": "To'liq stavka",
+   "title": "Huquq fani o'qituvchisi",
+   "employer": "IFTIXOR xususiy maktabi",
+   "salary": "Kelishiladi",
+   "city": "Toshkent tumani, Qizg'aldoq MFY",
+   "schedule": "15:00–16:30",
    "format": "Oflayn",
-   "experience": "Tajriba shart emas",
+   "experience": "3 yildan kam bo'lmagan tajriba",
    "requirements": [
-    "28–40 yosh oralig‘ida bo'lish",
-    "Rus tilini bilish",
-    "Toshkent ko‘chalari va yo‘llarini yaxshi bilish"
+    "Yosh: 25 dan 50 yoshgacha",
+    "Rus tilini C1 darajada bilish",
+    "Stressga chidamlilik"
    ],
    "duties": [
-    "Avtomobilni boshqarish va yuk tashish"
+    "Rus sinflariga huquq fanidan dars berish"
    ],
    "conditions": [
-    "Uch mahal ovqat bor",
-    "Oylik oyiga 2 marta beriladi"
+    "Rasmiy bandlik",
+    "Kasbiy rivojlanish imkoniyati",
+    "Zamonaviy va qulay sharoitlar"
    ],
    "phones": [
-    "+998 90 808 90 11"
+    "+998 97 144 94 32"
    ],
-   "telegram": [],
-   "link": "",
+   "telegram": [
+    "HR_Iftixor"
+   ],
+   "link": "https://forms.gle/6zz1scEzjEr11kC56",
    "for_students": false
   }
  },
