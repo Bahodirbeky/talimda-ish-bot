@@ -43,34 +43,89 @@
   }
  },
  {
-  "text": "📌\nISH E'LONI\n🏢\nKompaniya: Xususiy bolalar bog‘chasi\n💼\nIsh turi: To'liq stavka\n➡️\nTalablar:\n• Yosh chegarasi: 25–45\n• Jinsi: Ayollar\n• Til bilishi: Rus\n• Tajriba: 2–5 yoshli bolalar bilan ishlash tajribasi\n• Qo'shimcha: Oliy yoki o‘rta maxsus ma’lumotga ega bo‘lishi kerak, Bolalarni yaxshi ko‘rishi, Savodli va mas’uliyatli bo‘lishi, Jamoada ishlay olishi, Chilonzor tumanida yashovchilarga afzallik beriladi, Kichik guruh uchun tarbiyachi kerak (e’londa katta guruh ham ko‘rsatilgan)\n➡️\nQulayliklar:\n• Tushlik: Ovqat bilan ta’minlanadi\n⏰\nIsh vaqti: 08:00–18:00\n💵\nMaosh: 4 000 000 – 5 000 000 so'm\n📍\nManzil: Toshkent shahri, Chilonzor tumani\n📞\nAloqa uchun:\n• Telefon: +998 90 918 20 20\n📣\nE'lon joylash uchun:\n@ishqidiring_admin\n😄\nBizning kanal:\n@ish_qidiring\n\nHavolalar: https://t.me/ishqidiring_admin https://t.me/ish_qidiring",
-  "photo_urls": [
-   "https://cdn4.telesco.pe/file/SWBPe2fiHddcn0R9mcTttr8eiAj-bwaCOLLesFA-IheiaWS3r4R6sUY07QCqJPQc5AlRmz4OonEBpvH8qUd-A28TYd8ctAaBFhiPWAQRbr3A5RtADJ5_5EbVoLqh-FNbQh9y4DbbNA4zbL7uw-q7pMyN_hRZuH57pAE0YyQayqtyYEav_ezPiClKHg-uK8VjXOtRt9w33wgVFA60aggKmUaH52RRxFlS4JFIYtL1Feb2TQTeBUEjGKWcWPQFggflEodwLmFnzGmT_Pmgu79c7ORAuI3mlDD5ehFjN7Fy2OCyxQzr3JcKycB_0lAEF8oXlyrxEJtMCc_rjbzfmw32nw.jpg"
-  ],
-  "source": "ish_qidiring",
-  "hash": "f371c398f60feae0522717fd22f81c8a",
-  "date": "2027-01-02T05:00:05+00:00"
- },
- {
   "text": "🏬\nTAJRIBALI XODIM KERAK\n🏬\nO’quv markaz: INSPIRING EDUCATION\n📗\nFan(lar): Ingliz tili kamida 6,5+ IELTS talab qilinadi.\n📱\nTelegram:\n@Teacher_Mr_Alii\n☎️\nAloqa: +998508009700\nⓂ️\nManzil: Toshkent shahri Yunusobod filiali\n✍️\nMas’ul: Teacher: Mr.Ali\n🕰\nIsh vaqti: Bo’sh vaqtizga qarab\n⏰\nMurojaat vaqti: Any time\njavob bera ololmasam telegramdan yozing!\n💰\nMaosh: Suhbat jarayonida kelishiladi.\n📈\nFaoliyatimizni Instagramda kuzatishiz mumkin [Instagram: Inspiringuz].\n#ishJoyi\n#ingliztili\n#Toshkent\n#Chilonzor\n➡️\n@Talim_link\nkanaliga ulanish\n◼️\n\nHavolalar: https://t.me/Teacher_Mr_Alii https://t.me/Talim_link",
   "photo_urls": [],
   "source": "Talim_link",
   "hash": "fc323681441c489524b59eb8218db7ce",
-  "date": "2027-01-02T04:55:01+00:00"
- },
- {
-  "text": "🏬\nISH JOYI KERAK\n👨‍💼\nXodim(\n🧕\nXodima):\nS.Parvinabonu\n🕑\nYosh:\n20\n📚\nFan(lar):\ningliz tili\n📱\nTelegram:\n@s_paribonu\n☎️\nAloqa:\n998918365330\nⓂ️\nManzil:\nToshkent shahri,Uchtepa\n👨🏻‍💻\nKasbi:\nJahon tillari talabasi\n🕰\nMurojaat qilish vaqti:\n8:00 dan 22:00gacha\n🔎\nMaqsad:\nDars otib tajriba orttirish\n📜\nQo'shimcha ma'lumotlar:\nKidslar bilan ishlash tajribaga ega\n#xodim\n➡️\n@Talim_link\nkanaliga ulanish\n\nHavolalar: https://t.me/s_paribonu https://t.me/Talim_link",
-  "photo_urls": [],
-  "source": "Talim_link",
-  "hash": "6296097b4080587d59c254a6fe9f8dc0",
-  "date": "2027-01-02T04:10:01+00:00"
+  "date": "2027-01-02T04:55:01+00:00",
+  "v": {
+   "is_vacancy": true,
+   "relevant": true,
+   "is_credit": false,
+   "is_sales": false,
+   "kpi_only": false,
+   "overpromise": false,
+   "one_time": false,
+   "trust": 8,
+   "salary_uzs": 0,
+   "is_online": false,
+   "title": "Ingliz tili o'qituvchisi",
+   "employer": "INSPIRING EDUCATION",
+   "salary": "Kelishiladi",
+   "city": "Toshkent shahri, Yunusobod tumani",
+   "schedule": "Bo'sh vaqtga qarab",
+   "format": "Oflayn",
+   "experience": "Talab qilinadi",
+   "requirements": [
+    "Ingliz tili kamida 6.5+ IELTS"
+   ],
+   "duties": [
+    "Ingliz tilidan dars berish"
+   ],
+   "conditions": [],
+   "phones": [
+    "+998 50 800 97 00"
+   ],
+   "telegram": [
+    "Teacher_Mr_Alii"
+   ],
+   "link": "https://t.me/Teacher_Mr_Alii",
+   "for_students": true
+  }
  },
  {
   "text": "Ingliz tili ustozi  KERAK\n🏛\nO’quv markaz:\nINSPIRING EDUCATION\n📗\nFan(lar): Ingliz tili kamida 6,5+ IELTS talab qilinadi.\n📩\nTelegram:\n@Teacher_Mr_Alii\n☎️\nAloqa:\n+998508009700\n🗺\nManzil:\nToshkent shahri  TTZ va Yunusobod filiallari\n🕰\nIsh vaqti:\nBo’sh vaqtizga qarab\n💰\nMaosh:\nSuhbat jarayonida kelishiladi.\n\nHavolalar: https://t.me/Teacher_Mr_Alii",
   "photo_urls": [],
   "source": "Beminnatvakansiya_ishlar",
   "hash": "24a622e3cf6a804f3430d6bc2620ce7f",
-  "date": "2027-01-02T04:09:49+00:00"
+  "date": "2027-01-02T04:09:49+00:00",
+  "v": {
+   "is_vacancy": true,
+   "relevant": true,
+   "is_credit": false,
+   "is_sales": false,
+   "kpi_only": false,
+   "overpromise": false,
+   "one_time": false,
+   "trust": 8,
+   "salary_uzs": 0,
+   "is_online": false,
+   "title": "Ingliz tili ustozi",
+   "employer": "INSPIRING EDUCATION",
+   "salary": "Kelishiladi",
+   "city": "Toshkent shahri (TTZ va Yunusobod)",
+   "schedule": "Bo’sh vaqtizga qarab",
+   "format": "Oflayn",
+   "experience": "Tajriba shart emas",
+   "requirements": [
+    "Ingliz tili yo'nalishi bo'yicha bilim",
+    "Kamida 6.5+ IELTS sertifikati"
+   ],
+   "duties": [
+    "Ingliz tilidan dars berish"
+   ],
+   "conditions": [
+    "Qulay ish vaqti"
+   ],
+   "phones": [
+    "+998 50 800 97 00"
+   ],
+   "telegram": [
+    "@Teacher_Mr_Alii"
+   ],
+   "link": "https://t.me/Teacher_Mr_Alii",
+   "for_students": true
+  }
  },
  {
   "text": "Markaz nomi: Lider o’quv markazi\n⚡️\nIngliz tili— Kids Teacher\n(rus tilini bilish shart, IELTS 7 )\nGrafik ( 9:00-12:00 ) (13:00-17:00)\n⚡️\nMatematika— (rus tilini bilishi shart, kamida A daraja sertifikat)\nGrafik(9:00-12:00) va (13:00-17:00)\n⚡️\nArab tili ( qiz bola ) ustoz kerak, ( kamida B2 sertifikati bo’lishi shart )\nGrafik (9:00-12:00) va (13:00-17:00)\nMaosh: kelishiladi\nO’z ma’lumotlaringizni\n@manager_0103\nga yuboring\n\nHavolalar: https://t.me/manager_0103",
